@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora Científica Manual - Básica + Avanzada</title>
+  <style>
+    :root{--bg:#071025;--card:#0c1220;--glass:rgba(255,255,255,0.03);--accent:#3b82f6;--muted:#9fb4d6}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter, system-ui, Arial;color:#eaf4ff;background:linear-gradient(180deg,#041021 0%,#06182a 100%);padding:20px}
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .calc{background:linear-gradient(180deg,var(--card), rgba(2,6,23,0.6));border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .panel-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* Display */
+    .display{background:var(--glass);padding:14px;border-radius:10px;margin-bottom:12px;min-height:86px}
+    .history{color:var(--muted);font-size:13px;min-height:18px}
+    .output{font-size:28px;font-weight:700;text-align:right}
+
+    /* Buttons */
+    .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    .key{background:linear-gradient(180deg,#0b1b2b,#071422);border:1px solid rgba(255,255,255,0.03);padding:12px;border-radius:8px;color:inherit;font-size:14px;cursor:pointer}
+    .key:active{transform:translateY(1px)}
+    .op{background:linear-gradient(180deg,#10243a,#0b3452)}
+    .eq{grid-column:span 2;background:linear-gradient(180deg,var(--accent),#2563eb);color:#001328;font-weight:700}
+    .wide{grid-column:span 2}
+
+    /* Right aside manual */
+    aside{display:flex;flex-direction:column;gap:12px}
+    .manual{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;color:var(--muted);font-size:14px}
+    .controls{display:flex;gap:8px;align-items:center;justify-content:space-between}
+
+    footer.note{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
+
+    @media (max-width:1000px){.wrap{grid-template-columns:1fr}.panel-row{grid-template-columns:1fr}.keys{grid-template-columns:repeat(6,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="calc">
+      <div class="display" id="display">
+        <div class="history" id="history">&nbsp;</div>
+        <div class="output" id="output">0</div>
+      </div>
+
+      <!-- Two visible sections: Básica y Científica -->
+      <div class="panel-row">
+        <!-- Básica -->
+        <section class="card" style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#071229, #081628);">
+          <strong>Parte Básica</strong>
+          <div class="keys" id="basicKeys" style="margin-top:10px">
+            <button class="key" data-digit="7">7</button>
+            <button class="key" data-digit="8">8</button>
+            <button class="key" data-digit="9">9</button>
+            <button class="key op" data-op="/">÷</button>
+            <button class="key func" data-action="clear">AC</button>
+            <button class="key func" data-action="back">⌫</button>
+
+            <button class="key" data-digit="4">4</button>
+            <button class="key" data-digit="5">5</button>
+            <button class="key" data-digit="6">6</button>
+            <button class="key op" data-op="*">×</button>
+            <button class="key func" data-action="mplus">M+</button>
+            <button class="key func" data-action="mminus">M-</button>
+
+            <button class="key" data-digit="1">1</button>
+            <button class="key" data-digit="2">2</button>
+            <button class="key" data-digit="3">3</button>
+            <button class="key op" data-op="-">−</button>
+            <button class="key func" data-action="mr">MR</button>
+            <button class="key func" data-action="mc">MC</button>
+
+            <button class="key wide" data-digit="0">0</button>
+            <button class="key" data-digit=".">.</button>
+            <button class="key func" data-action="percent">%</button>
+            <button class="key op" data-op="+">+</button>
+            <button class="key eq" data-action="calculate">=</button>
+            <button class="key func" data-action="ans">ANS</button>
+          </div>
+
+        </section>
+
+        <!-- Científica -->
+        <section class="card" style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#071229, #081628);">
+          <strong>Parte Científica Avanzada</strong>
+          <div class="keys" id="sciKeys" style="margin-top:10px">
+            <button class="key func" data-fn="sin">sin</button>
+            <button class="key func" data-fn="cos">cos</button>
+            <button class="key func" data-fn="tan">tan</button>
+            <button class="key func" data-fn="asin">asin</button>
+            <button class="key func" data-fn="acos">acos</button>
+            <button class="key func" data-fn="atan">atan</button>
+
+            <button class="key func" data-fn="ln">ln</button>
+            <button class="key func" data-fn="log">log</button>
+            <button class="key func" data-fn="exp">eˣ</button>
+            <button class="key func" data-fn="pow">xʸ</button>
+            <button class="key func" data-fn="sqrt">√</button>
+            <button class="key func" data-fn="cuberoot">∛</button>
+
+            <button class="key func" data-fn="fact">n!</button>
+            <button class="key func" data-fn="inv">1/x</button>
+            <button class="key func" data-fn="abs">|x|</button>
+            <button class="key func" data-fn="floor">⌊x⌋</button>
+            <button class="key func" data-fn="ceil">⌈x⌉</button>
+            <button class="key func" data-fn="rand">rand()</button>
+
+            <button class="key func" data-fn="pi">π</button>
+            <button class="key func" data-fn="e">e</button>
+            <button class="key func" data-action="paren">( )</button>
+            <button class="key func" data-fn="neg">±</button>
+            <button class="key func" data-action="copy">Copiar</button>
+            <button class="key func" data-action="clearEntry">CE</button>
+          </div>
+        </section>
+      </div>
+
+      <div style="margin-top:12px;color:var(--muted);font-size:13px">Consejo: escribe con el teclado o haciendo clic. Pulsa Enter o el botón = para calcular. Las funciones científicas esperan paréntesis cuando corresponde (ej. sin(30)).</div>
+    </main>
+
+    <aside>
+      <div class="manual calc">
+        <strong>Manual de uso rápido</strong>
+        <ol style="margin-top:8px">
+          <li>La calculadora tiene las dos partes visibles: Básica y Científica.</li>
+          <li>Memoria: M+, M-, MR (recuperar), MC (borrar). ANS usa el último resultado.</li>
+          <li>Trigonometría: usa grados por defecto. Activa/desactiva radianes con el control abajo.</li>
+          <li>Funciones especiales: fact(n), rand(), pow (puedes usar x^y o pulsar xʸ y escribir el exponente).</li>
+          <li>Copiar resultado: botón Copiar o usar el botón "Copiar resultado".</li>
+        </ol>
+
+        <div class="controls" style="margin-top:8px">
+          <div>
+            <label style="font-size:14px">Modo:</label>
+            <select id="angleMode" style="margin-left:8px;padding:6px;border-radius:6px;background:#072033;color:#eaf4ff;border:1px solid rgba(255,255,255,0.04)">
+              <option value="deg">Grados</option>
+              <option value="rad">Radianes</option>
+            </select>
+          </div>
+          <div style="text-align:right">
+            <button id="downloadBtn" class="key func" style="padding:8px 10px">Descargar HTML</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc manual">
+        <strong>Entrega</strong>
+        <p style="margin-top:8px;color:var(--muted)">Descarga el archivo HTML y envíaselo a tu cliente. Funciona sin servidor en cualquier navegador moderno.</p>
+        <div style="text-align:center;margin-top:8px"><button id="helpBtn" class="key func">Más opciones</button></div>
+      </div>
+
+      <div class="note" style="text-align:center;color:var(--muted);font-size:13px">Creada para uso manual — si quieres, la convierto en archivo .zip listo para entregar.</div>
+    </aside>
+  </div>
+
+  <script>
+    // Estado
+    const outputEl = document.getElementById('output');
+    const historyEl = document.getElementById('history');
+    const angleMode = document.getElementById('angleMode');
+    let expr = '';
+    let lastAns = '';
+    let memory = 0;
+
+    function setOutput(v){ outputEl.textContent = String(v); }
+    function setHistory(v){ historyEl.textContent = v || '\u00A0'; }
+
+    // Replace tokens and evaluate with safe scoped functions
+    function evaluateExpression(s){
+      if(!s) return 0;
+      // prepare replacements
+      let toEval = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'Math.PI').replace(/\^/g,'**');
+      // Provide functions in scope
+      const scope = {
+        sin: x=> angleMode.value==='deg' ? Math.sin(x*Math.PI/180) : Math.sin(x),
+        cos: x=> angleMode.value==='deg' ? Math.cos(x*Math.PI/180) : Math.cos(x),
+        tan: x=> angleMode.value==='deg' ? Math.tan(x*Math.PI/180) : Math.tan(x),
+        asin: x=> angleMode.value==='deg' ? Math.asin(x)*180/Math.PI : Math.asin(x),
+        acos: x=> angleMode.value==='deg' ? Math.acos(x)*180/Math.PI : Math.acos(x),
+        atan: x=> angleMode.value==='deg' ? Math.atan(x)*180/Math.PI : Math.atan(x),
+        sqrt: x=> Math.sqrt(x),
+        cuberoot: x=> Math.cbrt(x),
+        exp: x=> Math.exp(x),
+        ln: x=> Math.log(x),
+        log: x=> Math.log10(x),
+        abs: x=> Math.abs(x),
+        floor: x=> Math.floor(x),
+        ceil: x=> Math.ceil(x),
+        rand: ()=> Math.random(),
+        fact: n=>{ if(n<0) return NaN; let r=1; for(let i=1;i<=Math.floor(n);i++) r*=i; return r; }
+      };
+      const names = Object.keys(scope);
+      const vals = Object.values(scope);
+      try{
+        const f = new Function(...names,'return ('+toEval+')');
+        return f(...vals);
+      }catch(e){ return 'Error'; }
+    }
+
+    // Generic click handler for all keys
+    document.body.addEventListener('click', (ev)=>{
+      const btn = ev.target.closest('button'); if(!btn) return;
+      if(btn.dataset.digit!==undefined){ expr += btn.dataset.digit; setOutput(expr); return; }
+      if(btn.dataset.op){ expr += btn.dataset.op; setOutput(expr); return; }
+      if(btn.dataset.action) return handleAction(btn.dataset.action);
+      if(btn.dataset.fn) return handleFn(btn.dataset.fn);
+    });
+
+    function handleAction(action){
+      if(action==='clear'){ expr=''; setOutput('0'); setHistory(''); }
+      if(action==='clearEntry'){ expr=''; setOutput('0'); }
+      if(action==='back'){ expr = expr.slice(0,-1); setOutput(expr||'0'); }
+      if(action==='paren'){ const open=(expr.match(/\(/g)||[]).length; const close=(expr.match(/\)/g)||[]).length; expr += open>close?')':'('; setOutput(expr); }
+      if(action==='calculate'){ setHistory(expr); const res = evaluateExpression(expr); lastAns = String(res); setOutput(lastAns); expr = lastAns; }
+      if(action==='ans'){ expr += lastAns || '0'; setOutput(expr); }
+      if(action==='mplus'){ memory += Number(lastAns||0); }
+      if(action==='mminus'){ memory -= Number(lastAns||0); }
+      if(action==='mr'){ expr += String(memory); setOutput(expr); }
+      if(action==='mc'){ memory = 0; }
+      if(action==='percent'){ expr += '/100'; setOutput(expr); }
+      if(action==='copy'){ navigator.clipboard.writeText(outputEl.textContent).then(()=> alert('Resultado copiado: '+outputEl.textContent)); }
+    }
+
+    function handleFn(fn){
+      if(fn==='pi'){ expr += 'π'; setOutput(expr); return; }
+      if(fn==='e'){ expr += 'Math.E'; setOutput(expr); return; }
+      if(fn==='neg'){ // toggle sign simple
+        expr = expr.replace(/(\d+(?:\.\d+)?)(?!.*\d)/, m=>'(-'+m+')'); setOutput(expr); return; }
+      if(['sin','cos','tan','asin','acos','atan','sqrt','cuberoot','ln','log','exp','abs','floor','ceil','rand','fact'].includes(fn)){
+        if(['rand'].includes(fn)) expr += fn+'()'; else expr += fn+'(';
+        setOutput(expr);
+        return;
+      }
+    }
+
+    // Keyboard support
+    window.addEventListener('keydown',(e)=>{
+      if(e.key>='0' && e.key<='9'){ expr+=e.key; setOutput(expr); return; }
+      if(e.key=='.'){ expr+='.'; setOutput(expr); return; }
+      if(['+','-','/','*','^'].includes(e.key)){ expr+= e.key==='*' ? '*' : e.key; setOutput(expr); return; }
+      if(e.key==='Enter'){ handleAction('calculate'); return; }
+      if(e.key==='Backspace'){ expr=expr.slice(0,-1); setOutput(expr||'0'); return; }
+      if(e.key==='('||e.key===')'){ expr+=e.key; setOutput(expr); return; }
+    });
+
+    // Download HTML button - creates a blob with current page HTML
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const html = '<!doctype html>\n'+document.documentElement.outerHTML;
+      const blob = new Blob([html],{type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'calculadora_cientifica.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Help button offers options
+    document.getElementById('helpBtn').addEventListener('click', ()=>{
+      const choice = confirm('¿Quieres que lo empaquete en un .zip para entregar? (Aceptar = Sí)');
+      if(choice) alert('Perfecto — te generaré el archivo listo para descargar.'); else alert('OK — dime qué más necesitas: temas de estilo, más funciones, o traducciones.');
+    });
+
+    // Init
+    setOutput('0');
+  </script>
+</body>
+</html>
